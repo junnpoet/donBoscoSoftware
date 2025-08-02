@@ -209,12 +209,6 @@ public final class AddPedido_SelectPTControlador {
 
 					AddMIDetalle_PedidosVista addMIDetalleVista = new AddMIDetalle_PedidosVista(id, acordeon, selectPTVista, agregarPedidoVista);
 					acordeon.agregarSeccion(pt.getNombre() + " (" + pt.getIdProductoTerminado() + ")", addMIDetalleVista);
-					int cantidadPT = listaDetallePedido.stream()
-							.filter(obj -> (obj.getIdPedido() == null ? id == null : obj.getIdPedido().equals(id)))
-							.findFirst()
-							.orElse(null)
-							.getCantidad();
-
 					acordeon.getCampoCantidad(i).setText(String.valueOf(listaDetallePedido.get(i).getCantidad()));
 
 					BigDecimal precioUnitario = ptDAO.buscarPorId(pt.getIdProductoTerminado()).getPrecio();

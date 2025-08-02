@@ -6,6 +6,10 @@ import java.awt.event.*;
 import java.util.ArrayList;
 import java.util.List;
 import javax.swing.border.LineBorder;
+import javax.swing.text.AbstractDocument;
+import javax.swing.text.AttributeSet;
+import javax.swing.text.BadLocationException;
+import javax.swing.text.DocumentFilter;
 
 public class AcordeonPanel extends JPanel {
 
@@ -48,6 +52,9 @@ public class AcordeonPanel extends JPanel {
 		panelCantidad.setOpaque(false);
 		panelCantidad.add(new JLabel("Cantidad:"));
 		JTextField txtCantidad = new JTextField(4);
+
+		formatearCantidadField(txtCantidad); // Solo permite el ingreso de números enteros
+
 		panelCantidad.add(txtCantidad);
 
 		camposCantidad.add(txtCantidad); // <-- Guardamos el campo
@@ -91,6 +98,31 @@ public class AcordeonPanel extends JPanel {
 
 		revalidate();
 		repaint();
+	}
+
+	private void formatearCantidadField(JTextField cantidadJText) {
+		AbstractDocument doc = (AbstractDocument) cantidadJText.getDocument();
+		doc.setDocumentFilter(new DocumentFilter() {
+			@Override
+			public void insertString(FilterBypass fb, int offset, String string, AttributeSet attr) throws BadLocationException {
+				if (string == null) {
+					return;
+				}
+				if (string.matches("\\d*")) {
+					super.insertString(fb, offset, string, attr);
+				}
+			}
+
+			@Override
+			public void replace(FilterBypass fb, int offset, int length, String text, AttributeSet attrs) throws BadLocationException {
+				if (text == null) {
+					return;
+				}
+				if (text.matches("\\d*")) {
+					super.replace(fb, offset, length, text, attrs);
+				}
+			}
+		});
 	}
 
 	public void limpiarSecciones() {

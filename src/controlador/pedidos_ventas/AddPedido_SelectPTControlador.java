@@ -11,6 +11,7 @@ import java.awt.event.WindowEvent;
 import java.math.BigDecimal;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.stream.Collectors;
 import javax.swing.JOptionPane;
 import javax.swing.JPanel;
 import javax.swing.JScrollPane;
@@ -165,30 +166,64 @@ public final class AddPedido_SelectPTControlador {
 			acordeon.setEspacioEntreSecciones(0);
 
 			int i = 0;
+			int idsSeleccionadosSize = idsSeleccionados.size();
 
-			listaDetallePedido.clear();
+			List<DetallePedido> temporalList = listaDetallePedido.stream()
+					.filter(obj -> idsSeleccionados.contains(obj.getIdProductoTerminado()))
+					.collect(Collectors.toList());
+
+
+			agregarPedidoVista.setListDetallePedido(temporalList);
+			listaDetallePedido = agregarPedidoVista.getListDetallePedido();
+			int listaDetallePedidoSize = listaDetallePedido.size();
 
 			for (String id : idsSeleccionados) {
-				ProductoTerminado pt = ptDAO.buscarPorId(id);
-				String idPedido = agregarPedidoVista.getJt_idPedido().getText();
-				String idPT = pt.getIdProductoTerminado();
+				if (idsSeleccionadosSize != listaDetallePedidoSize || listaDetallePedido.isEmpty()) {
+					String idPedido = agregarPedidoVista.getJt_idPedido().getText();
+					ProductoTerminado pt = ptDAO.buscarPorId(id);
+					String idPT = pt.getIdProductoTerminado();
 
-				DetallePedido dp = new DetallePedido();
-				dp.setIdPedido(idPedido);
-				dp.setIdProductoTerminado(idPT);
+					DetallePedido dp = new DetallePedido();
+					dp.setIdPedido(idPedido);
+					dp.setIdProductoTerminado(idPT);
 
-				listaDetallePedido.add(dp);
-				AddMIDetalle_PedidosVista addMIDetalleVista = new AddMIDetalle_PedidosVista(id, acordeon, selectPTVista, agregarPedidoVista);
-				acordeon.agregarSeccion(pt.getNombre() + " (" + pt.getIdProductoTerminado() + ")", addMIDetalleVista);
+					listaDetallePedido.add(dp);
+					AddMIDetalle_PedidosVista addMIDetalleVista = new AddMIDetalle_PedidosVista(id, acordeon, selectPTVista, agregarPedidoVista);
+					acordeon.agregarSeccion(pt.getNombre() + " (" + pt.getIdProductoTerminado() + ")", addMIDetalleVista);
+					acordeon.getCampoCantidad(i).setText(String.valueOf(listaDetallePedido.get(i).getCantidad()));
 
-				BigDecimal precioUnitario = ptDAO.buscarPorId(pt.getIdProductoTerminado()).getPrecio();
-				listaDetallePedido.get(i).setPrecioUnitario(precioUnitario);
+					BigDecimal precioUnitario = ptDAO.buscarPorId(pt.getIdProductoTerminado()).getPrecio();
+					listaDetallePedido.get(i).setPrecioUnitario(precioUnitario);
 
-				listenerCantidadField(acordeon, addMIDetalleVista, i);
-				i++;
+					listenerCantidadField(acordeon, addMIDetalleVista, i);
+					i++;
+					listaDetallePedidoSize = listaDetallePedido.size();
+				} else {
+					String idPedido = agregarPedidoVista.getJt_idPedido().getText();
+					ProductoTerminado pt = ptDAO.buscarPorId(id);
+					String idPT = pt.getIdProductoTerminado();
+
+					DetallePedido dp = new DetallePedido();
+					dp.setIdPedido(idPedido);
+					dp.setIdProductoTerminado(idPT);
+
+					AddMIDetalle_PedidosVista addMIDetalleVista = new AddMIDetalle_PedidosVista(id, acordeon, selectPTVista, agregarPedidoVista);
+					acordeon.agregarSeccion(pt.getNombre() + " (" + pt.getIdProductoTerminado() + ")", addMIDetalleVista);
+					int cantidadPT = listaDetallePedido.stream()
+							.filter(obj -> (obj.getIdPedido() == null ? id == null : obj.getIdPedido().equals(id)))
+							.findFirst()
+							.orElse(null)
+							.getCantidad();
+
+					acordeon.getCampoCantidad(i).setText(String.valueOf(listaDetallePedido.get(i).getCantidad()));
+
+					BigDecimal precioUnitario = ptDAO.buscarPorId(pt.getIdProductoTerminado()).getPrecio();
+					listaDetallePedido.get(i).setPrecioUnitario(precioUnitario);
+
+					listenerCantidadField(acordeon, addMIDetalleVista, i);
+					i++;
+				}
 			}
-
-			System.out.println(listaDetallePedido);
 
 			JPanel envoltorio = new JPanel(new BorderLayout());
 			envoltorio.add(acordeon, BorderLayout.NORTH);
@@ -216,6 +251,7 @@ public final class AddPedido_SelectPTControlador {
 	}
 
 	public void listenerCantidadField(AcordeonPanel acordeon, AddMIDetalle_PedidosVista addMiDetalleVista, int i) {
+		actualizarPrecioTotal(addMiDetalleVista, acordeon, i);
 		acordeon.getCampoCantidad(i).getDocument().addDocumentListener(new DocumentListener() {
 			@Override
 			public void insertUpdate(DocumentEvent e) {
@@ -242,11 +278,22 @@ public final class AddPedido_SelectPTControlador {
 		BigDecimal precioUnitario = new BigDecimal(addMIDetalleVista.getJt_precioUnitario().getText());
 		BigDecimal cantidad;
 		String cantidadTxt = acordeon.getCampoCantidad(i).getText();
+
 		if (!cantidadTxt.isBlank() && Validaciones.esBigDecimalValido(cantidadTxt)) {
 			cantidad = new BigDecimal(acordeon.getCampoCantidad(i).getText());
 		} else {
 			cantidad = new BigDecimal(0);
 		}
+
+		System.out.println(i);
+
+		if (!cantidadTxt.isEmpty()) {
+			agregarPedidoVista.getListDetallePedido().get(i).setCantidad(Integer.parseInt(cantidadTxt)); // Añadir "cantidad" a array temporal
+		} else {
+			agregarPedidoVista.getListDetallePedido().get(i).setCantidad(0); // Añadir "cantidad" a array temporal
+		}
+
+		//System.out.println(agregarPedidoVista.getListDetallePedido());
 
 		BigDecimal precioTotal = precioUnitario.multiply(cantidad);
 		String precioTotalString = String.valueOf(precioTotal);

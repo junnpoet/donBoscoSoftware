@@ -28,7 +28,7 @@ public class AddPedidoVista extends javax.swing.JDialog {
 	private Pedido pedidoCreado = new Pedido();
 	private Venta ventaCreada = new Venta();
 	private ComprobantePago comprobantePago = new ComprobantePago();
-	private ArrayList<DetallePedido> listDetallePedido = new ArrayList<>();
+	private List<DetallePedido> listDetallePedido = new ArrayList<>();
 	private ArrayList<ListaPedidoMI> listaPedidoMI = new ArrayList<>();
 	private List<String> idsPTSeleccionados;
 	private List<String> idsMISeleccionados;
@@ -41,11 +41,11 @@ public class AddPedidoVista extends javax.swing.JDialog {
 		this.setIconImage(icono);
 	}
 
-	public ArrayList<DetallePedido> getListDetallePedido() {
+	public List<DetallePedido> getListDetallePedido() {
 		return listDetallePedido;
 	}
 
-	public void setListDetallePedido(ArrayList<DetallePedido> listDetallePedido) {
+	public void setListDetallePedido(List<DetallePedido> listDetallePedido) {
 		this.listDetallePedido = listDetallePedido;
 	}
 
